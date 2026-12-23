@@ -1,6 +1,8 @@
+'use client';
+
 import React, { useEffect, useRef, useState } from 'react';
-import { api, setSession } from './api';
-import { t } from './i18n';
+import { api, setSession } from '../lib/api';
+import { t } from '../lib/i18n';
 import { Icon, LanguageBar, useLanguage } from './ui';
 
 /** Phone + 6-digit code entered on an on-screen keypad (a keyboard also works). */
