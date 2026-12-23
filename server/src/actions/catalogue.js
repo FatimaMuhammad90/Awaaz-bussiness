@@ -50,11 +50,6 @@ async function withNames(rows, field) {
   return rows.map((r) => ({ name: map.get(String(r._id)) || '?', [field]: r[field] }));
 }
 
-/**
- * THE ACTION CATALOGUE. Only these can ever run.
- * kind 'write' needs owner confirmation; kind 'query' only reads.
- * `customer: true` means params.customer must resolve to exactly one customer.
- */
 export const catalogue = {
   create_customer: {
     kind: 'write', icon: '👤', description: 'Add a new customer',

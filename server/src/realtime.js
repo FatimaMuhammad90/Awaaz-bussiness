@@ -5,9 +5,10 @@ import { CustomerLink, Command } from './db/models.js';
 import { config } from './config.js';
 
 export const ownerRoom = (tenantId) => `tenant:${tenantId}:owner`;
+
 export const customerRoom = (tenantId, customerId) => `tenant:${tenantId}:customer:${customerId}`;
 
-/** Socket.IO with tenant-scoped rooms, fed by the event bus. */
+
 export async function attachRealtime(server, { bus, cache }) {
   const io = new Server(server, { cors: { origin: config.corsOrigin } });
   io.use(async (socket, next) => {
@@ -21,7 +22,7 @@ export async function attachRealtime(server, { bus, cache }) {
       next();
     } catch { next(new Error('unauthorized')); }
   });
-  // Rooms are chosen by the server only; clients cannot join rooms themselves.
+ 
   io.on('connection', (socket) => { if (socket.data.rooms.length) socket.join(socket.data.rooms); });
 
   const topics = [TOPICS.interpreted, TOPICS.invoice, TOPICS.payment, TOPICS.domain, TOPICS.notification];

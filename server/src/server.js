@@ -18,12 +18,12 @@ await attachRealtime(server, deps);
 if (config.bus === 'memory') await startWorkers(deps.bus);
 server.listen(config.port, () => logger.info(`API on :${config.port} (bus=${config.bus}, ai=${config.aiMode})`));
 
-// Retention safety net: delete any audio older than 10 minutes.
 setInterval(async () => {
   for (const f of await fs.readdir(config.uploadDir).catch(() => [])) {
     const p = path.join(config.uploadDir, f);
     const s = await fs.stat(p).catch(() => null);
-    if (s && Date.now() - s.mtimeMs > 600_000) await fs.rm(p, { force: true });
+    if (s && Date.now() - s.mtimeMs > 600_000)
+      await fs.rm(p, { force: true });
   }
 }, 60_000).unref();
 

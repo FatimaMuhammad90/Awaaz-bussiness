@@ -6,6 +6,9 @@ import { logger } from './lib/logger.js';
 
 await connectDb(config.mongoUrl);
 const bus = createBus();
+
 await startWorkers(bus);
+
 logger.info('workers started');
+
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { await bus.stop(); process.exit(0); });

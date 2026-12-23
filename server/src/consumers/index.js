@@ -13,31 +13,36 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export async function findCustomers(name, session) {
   const key = nameKey(name);
   const exact = await Customer.find({ nameKey: key }).session(session || null).lean();
+
   if (exact.length) return exact;
-  // "ahmed" also matches "ahmed khan" (whole words only).
+
   const part = await Customer.find({ nameKey: new RegExp(`(^| )${escapeRe(key)}( |$)`) }).session(session || null).lean();
+
   if (part.length) return part;
-  // Names come from speech, so one name can arrive spelled two ways (Ahmad / Ahmed, Mohammad / Muhammed).
+
   const all = await Customer.find().limit(1000).session(session || null).lean();
+  
   return all.filter((c) => spelling(c.nameKey) === spelling(key));
 }
 
-/** Ignores the usual differences in writing Urdu names in English: e/i/a, o/u and doubled letters. */
+
 export const spelling = (s) => String(s).replace(/[ei]/g, 'a').replace(/o/g, 'u').replace(/([b-df-hj-np-tv-z])\1+/g, '$1');
 
-/** Attach customer ids, or ask the owner to choose / add. */
+
 export async function resolveCustomers(actions) {
   const adding = new Set(actions.filter((a) => a.intent === 'create_customer').map((a) => nameKey(a.params.name)));
   let needsChoice = false;
   const out = [];
   for (const a of actions) {
     const def = catalogue[a.intent];
+
     const item = { ...a, icon: def.icon, kind: def.kind, summary: def.summary(a.params) };
+
     if (def.customer && !adding.has(nameKey(a.params.customer))) {
       const found = await findCustomers(a.params.customer);
       if (found.length === 1) {
         item.customerId = String(found[0]._id);
-        // The owner confirms the saved name, not the spelling that was heard.
+   
         item.params = { ...a.params, customer: found[0].name };
         item.summary = def.summary(item.params);
       } else {
@@ -85,9 +90,13 @@ export function pipelineHandler(bus) {
     if (result.status === 'ready') {
       const resolved = await resolveCustomers(result.actions);
       result.actions = resolved.actions;
+
+
       if (resolved.needsChoice) result.status = 'needs_choice';
+        
+        
       else if (resolved.actions.every((a) => a.kind === 'query')) {
-        // Read-only questions change nothing, but the owner still confirms (see Task 2.2).
+
         result.status = 'ready';
       }
     }
@@ -98,12 +107,12 @@ export function pipelineHandler(bus) {
       expiresAt: new Date(Date.now() + config.confirmTtlMs),
     });
     await cmd.save();
-    // A correction or added detail replaces the earlier command so it cannot also be confirmed.
+
     if (parent && ['ready', 'needs_choice', 'needs_info'].includes(result.status)) {
       await Command.updateOne({ _id: parent._id, status: { $in: ['ready', 'needs_choice', 'needs_info'] } }, { status: 'superseded' });
     }
     if (result.status === 'unsupported') logger.info({ commandId }, 'unsupported request');
-    if (audioPath) await fs.rm(audioPath, { force: true }); // retention: delete raw audio once processed
+    if (audioPath) await fs.rm(audioPath, { force: true }); 
     await bus.publish(TOPICS.interpreted, envelope('command.interpreted', event.tenantId, { commandId, status: cmd.status }));
   };
   handler.onDead = async (event) => {
@@ -177,7 +186,10 @@ export const auditHandler = async (event, topic) => {
 
 export async function startWorkers(bus) {
   await bus.subscribe('pipeline', [TOPICS.received], pipelineHandler(bus));
+
   await bus.subscribe('executor', [TOPICS.confirmed], executorHandler(bus));
+
   await bus.subscribe('notification', [TOPICS.invoice, TOPICS.payment, TOPICS.domain], notificationHandler(bus));
+  
   await bus.subscribe('audit', Object.values(TOPICS).filter((t) => t !== TOPICS.dead), auditHandler);
 }

@@ -5,6 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { z } from 'zod';
+
 import { requireRole } from '../auth/tokens.js';
 import { Business, Command, Customer, Invoice, Payment, Product } from '../db/models.js';
 import { catalogue, nameKey, startOfToday, dueByCustomer } from '../actions/catalogue.js';
@@ -17,21 +18,27 @@ import { getContext, runWithContext } from '../lib/context.js';
 /** Check the real file signature, not the client's Content-Type. */
 export function looksLikeAudio(b) {
   if (b.length < 12) return false;
+
   const s = b.toString('latin1', 0, 12);
+
   return s.startsWith('\x1a\x45\xdf\xa3') // webm
     || s.startsWith('OggS') || (s.startsWith('RIFF') && s.slice(8) === 'WAVE')
     || s.slice(4, 8) === 'ftyp' || s.startsWith('ID3') || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
 }
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: config.maxAudioBytes, files: 1, fields: 5 } });
-// multer loses the async context, so restore the tenant from the verified token.
+
 const audio = (req, res, next) => upload.single('audio')(req, res, (err) => {
-  if (err) return next(new HttpError(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400, 'Bad audio upload'));
+  if (err)
+    return next(new HttpError(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400, 'Bad audio upload'));
+  
   return runWithContext({ tenantId: req.user.tenantId, requestId: req.requestId }, next);
 });
 
 async function saveAudio(file) {
-  if (!file || !looksLikeAudio(file.buffer)) throw new HttpError(400, 'An audio recording is required');
+  if (!file || !looksLikeAudio(file.buffer))
+    throw new HttpError(400, 'An audio recording is required');
+
   await fs.mkdir(config.uploadDir, { recursive: true });
   const p = path.resolve(config.uploadDir, crypto.randomUUID());
   await fs.writeFile(p, file.buffer, { mode: 0o600 });
@@ -64,7 +71,10 @@ export function ownerRoutes({ bus, cache }) {
     try {
       const b = await Business.findById(tenant()).lean();
       const t = await transcribe({ audioPath, lang: b.lang || 'urd', mockText: req.body.mockText });
-      if (!t.clear) throw new HttpError(422, 'Please say the name again');
+
+      if (!t.clear)
+        throw new HttpError(422, 'Please say the name again');
+
       const name = t.transcript.slice(0, 80);
       await Business.updateOne({ _id: tenant() }, { name });
       res.json({ name });
@@ -73,13 +83,15 @@ export function ownerRoutes({ bus, cache }) {
 
   async function submit(res, { audioPath, text, parentId }) {
     const b = await Business.findById(tenant()).lean();
-    if (parentId) objectId(parentId);
+    if (parentId)
+      objectId(parentId);
     const cmd = await Command.create({ lang: b.lang || 'urd', parentId: parentId || undefined });
     try {
       await bus.publish(TOPICS.received, envelope('voice.command.received', tenant(), { commandId: String(cmd._id), audioPath, text }));
     } catch {
       await Command.updateOne({ _id: cmd._id }, { status: 'failed', message: 'Voice commands are not available right now', messageCode: 'unavailable' });
-      if (audioPath) await fs.rm(audioPath, { force: true });
+      if (audioPath)
+        await fs.rm(audioPath, { force: true });
       throw new HttpError(503, 'Voice commands are not available right now. Everything else still works.');
     }
     res.status(202).json({ id: String(cmd._id), status: 'listening' });
@@ -115,7 +127,9 @@ export function ownerRoutes({ bus, cache }) {
 
   r.post('/commands/:id/choose', wrap(async (req, res) => {
     const cmd = await Command.findOne({ _id: objectId(req.params.id), status: 'needs_choice', expiresAt: { $gt: new Date() } });
-    if (!cmd) throw new HttpError(409, 'Nothing to choose');
+
+    if (!cmd)
+      throw new HttpError(409, 'Nothing to choose');
     const { index, customerId } = req.body || {};
     const actions = structuredClone(cmd.toObject().actions);
     const action = actions[index];
@@ -174,11 +188,15 @@ export function ownerRoutes({ bus, cache }) {
   // Two queries for any number of invoices (no N+1).
   r.get('/invoices', wrap(async (req, res) => {
     const invoices = await Invoice.find().sort({ date: -1 }).limit(50).lean();
+
     const customers = await Customer.find({ _id: { $in: invoices.map((i) => i.customerId) } }, 'name').lean();
+
     const names = new Map(customers.map((c) => [String(c._id), c.name]));
+
     res.json(invoices.map((i) => ({ id: i._id, number: i.number, customer: names.get(String(i.customerId)), items: i.items, total: i.total, paid: i.paid, status: i.status, date: i.date })));
   }));
   r.get('/customers', wrap(async (req, res) => res.json(await Customer.find({}, 'name phone').sort({ name: 1 }).limit(200).lean())));
+  
   r.get('/products', wrap(async (req, res) => res.json(await Product.find({}, 'name qty price').limit(200).lean())));
 
   return r;

@@ -9,7 +9,7 @@ const MAX_ATTEMPTS = 5;
 const WINDOW_MS = 15 * 60_000;
 const MAX_SENDS = 3;
 
-/** OTP delivery interface: plug a real SMS provider in by implementing send(). */
+
 export class ConsoleOtpSender {
   async send(phone, code) {
     // Development only: the one place where a code is printed.

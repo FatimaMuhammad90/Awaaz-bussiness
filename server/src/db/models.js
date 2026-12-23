@@ -8,14 +8,18 @@ const opts = { timestamps: true };
 function tenantModel(name, fields, indexes = []) {
   const schema = new Schema(fields, opts);
   schema.plugin(tenantPlugin);
+
   for (const [keys, o] of indexes) schema.index(keys, o);
+
   return model(name, schema);
 }
 
 /* ---- Global collections (needed before a tenant is known) ---- */
 export const Business = model('Business', new Schema({
   ownerPhone: { type: String, required: true, unique: true },
+
   name: { type: String, default: '' },
+  
   lang: { type: String, default: '' },
 }, opts));
 
