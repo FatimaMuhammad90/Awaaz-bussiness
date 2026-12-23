@@ -1,0 +1,262 @@
+[
+ {
+  "intent": "create_customer",
+  "description": "Add a new customer",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "phone": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "intent": "set_customer_phone",
+  "description": "Save or change an existing customer's phone number",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "customer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "phone": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "customer",
+    "phone"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "intent": "create_invoice",
+  "description": "Create and send an invoice to a customer",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "customer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "items": {
+     "minItems": 1,
+     "maxItems": 20,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+       },
+       "qty": {
+        "default": 1,
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 100000
+       },
+       "price": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 100000000
+       }
+      },
+      "required": [
+       "name",
+       "price"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "customer",
+    "items"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "intent": "record_payment",
+  "description": "Record money received from a customer",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "customer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "amount": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 100000000
+    }
+   },
+   "required": [
+    "customer",
+    "amount"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "intent": "apply_discount",
+  "description": "Take money off a customer's most recent unpaid bill",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "customer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "amount": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 100000000
+    }
+   },
+   "required": [
+    "customer",
+    "amount"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "intent": "add_stock",
+  "description": "Add stock of a product and optionally set its price",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "qty": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 1000000
+    },
+    "price": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 100000000
+    }
+   },
+   "required": [
+    "name",
+    "qty"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "intent": "send_reminder",
+  "description": "Remind a customer about pending payment",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "customer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "customer"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "intent": "sales_today",
+  "description": "How much was sold and received today",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "intent": "who_owes",
+  "description": "List customers who still owe money",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "intent": "customer_balance",
+  "description": "How much one customer owes",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "customer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "required": [
+    "customer"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "intent": "best_customer",
+  "description": "Customer who bought the most this month",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "intent": "stock_check",
+  "description": "How much stock of one product (or all products) is left",
+  "params": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    }
+   },
+   "additionalProperties": false
+  }
+ }
+]

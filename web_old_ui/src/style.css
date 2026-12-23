@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', sans-serif; background: #f2f5f4; color: #14211d; }
+main { max-width: 480px; margin: 0 auto; padding: 12px; text-align: center; }
+header { display: flex; justify-content: space-between; align-items: center; }
+button { font: inherit; font-size: 1.1rem; padding: 12px 16px; border: 1px solid #b8c6c1; border-radius: 14px; background: #fff; cursor: pointer; }
+button.sel { outline: 3px solid #0a7c5a; }
+.card { background: #fff; border-radius: 18px; padding: 16px; margin: 12px auto; box-shadow: 0 2px 8px #0001; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
+.big { font-size: 1.5rem; padding: 18px; min-width: 45%; }
+main > .big, .card > .big { display: block; width: 100%; margin: 8px 0; }
+.yes { background: #0a7c5a; color: #fff; }
+.no { background: #b3362c; color: #fff; }
+.huge { font-size: 2.6rem; }
+.mic { width: 180px; height: 180px; border-radius: 50%; background: #0a7c5a; color: #fff; margin: 16px; font-size: 1.4rem; }
+.mic span { display: block; font-size: 3.5rem; }
+.mic.on { background: #b3362c; animation: pulse 1s infinite alternate; }
+@keyframes pulse { to { box-shadow: 0 0 0 14px #b3362c44; } }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats div { background: #fff; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; }
+.stats b { font-size: 1.3rem; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pad button { font-size: 1.8rem; }
+output { display: block; font-size: 2rem; letter-spacing: 3px; margin: 8px; }
+ul { list-style: none; padding: 0; text-align: start; }
+li { background: #fff; border-bottom: 1px solid #e4eae8; padding: 10px; display: flex; gap: 10px; }
+.error { color: #b3362c; }
+.toast { background: #ffe9a8; padding: 14px; border-radius: 12px; font-size: 1.3rem; }
+.action { border-top: 1px solid #e4eae8; padding-top: 8px; }
+.result { font-weight: 700; }
+.dev { display: block; border: 2px dashed #999; border-radius: 10px; padding: 8px; font-size: .8rem; }
+.dev textarea { width: 100%; }
+.parts { display: flex; flex-direction: column; gap: 4px; }

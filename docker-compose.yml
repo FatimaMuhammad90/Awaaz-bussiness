@@ -1,0 +1,79 @@
+x-app: &app
+  build: ./server
+  environment:
+    NODE_ENV: development # prints OTP codes to the console
+    MONGO_URL: mongodb://mongo:27017/awaaz?replicaSet=rs0
+    REDIS_URL: redis://redis:6379
+    KAFKA_BROKERS: kafka:9092
+    AI_MODE: ${AI_MODE:-mock}
+    AI_URL: ${AI_URL:-http://ai:8000}
+    AI_TOKEN: ${AI_TOKEN:-}
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    GROQ_LLM_MODEL: ${GROQ_LLM_MODEL:-openai/gpt-oss-120b}
+    API_LANGS: ${API_LANGS:-urd,pnb,pus,snd}
+    UPLOAD_DIR: /data/uploads
+    CORS_ORIGIN: http://localhost:8080
+    JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?run scripts/setup.ps1 first}
+    JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?run scripts/setup.ps1 first}
+    OTP_PEPPER: ${OTP_PEPPER:?run scripts/setup.ps1 first}
+    RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-300}
+  volumes: [uploads:/data/uploads]
+  depends_on:
+    mongo: { condition: service_healthy }
+    redis: { condition: service_started }
+    kafka: { condition: service_started }
+  restart: unless-stopped
+
+services:
+  mongo:
+    image: mongo:7
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}).ok }; if (!db.hello().isWritablePrimary) quit(1)"]
+      interval: 5s
+      retries: 30
+    volumes: [mongo:/data/db]
+  redis:
+    image: redis:7-alpine
+  kafka:
+    image: apache/kafka:3.9.1
+    # Single-node broker. Without these it advertises "localhost", which other containers cannot reach.
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+  api:
+    <<: *app
+    ports: ["127.0.0.1:4000:4000"]
+  worker:
+    <<: *app
+    command: ["node", "src/worker.js"]
+  web:
+    build: ./web
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [api]
+
+  # Real AI models (docker compose --profile ai up)
+  ai:
+    profiles: [ai]
+    build: ./ai
+    environment:
+      ASR_MODEL: ${ASR_MODEL:-omniASR_LLM_300M}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b}
+    volumes: ["models:/models", "hf:/root/.cache", "./ai/eval:/app/eval"]
+  ollama:
+    profiles: [ai]
+    image: ollama/ollama
+    volumes: [ollama:/root/.ollama]
+
+volumes: { mongo: {}, uploads: {}, models: {}, hf: {}, ollama: {} }

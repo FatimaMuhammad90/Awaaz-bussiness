@@ -1,0 +1,34 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      redis: { image: 'redis:7', ports: ['6379:6379'] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0
+      - run: |
+          until docker exec mongo mongosh --quiet --eval "db.runCommand({ping:1})"; do sleep 2; done
+          docker exec mongo mongosh --quiet --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
+      - run: npm ci && npm test
+        working-directory: server
+        env: { NODE_ENV: test }
+      - run: npm ci && npm run build
+        working-directory: web
+  e2e:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          for k in JWT_ACCESS_SECRET JWT_REFRESH_SECRET OTP_PEPPER; do echo "$k=$(openssl rand -hex 32)" >> .env; done
+          docker compose up -d --build
+          timeout 120 bash -c 'until curl -sf http://localhost:4000/health; do sleep 3; done'
+          sleep 20
+      - run: npm ci && npx playwright install --with-deps chromium && npm test
+        working-directory: e2e
