@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useEffect, useRef, useState } from 'react';
-import { t } from './i18n';
+import { t } from '../lib/i18n';
 import { Icon } from './ui';
 
 const MAX_SECONDS = 30;

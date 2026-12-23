@@ -1,6 +1,8 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
-import { HTML_LANG, UI_LANGUAGES, dirOf, t } from './i18n';
-import { p } from './phrases';
+import { HTML_LANG, UI_LANGUAGES, dirOf, t } from '../lib/i18n';
+import { p } from '../lib/phrases';
 
 const PATHS = {
   mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0M12 18v3',

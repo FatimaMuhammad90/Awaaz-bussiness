@@ -1,8 +1,10 @@
+'use client';
+
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { api, connectSocket, logout } from './api';
-import { LANGUAGES, t } from './i18n';
+import { api, connectSocket, logout } from '../lib/api';
+import { LANGUAGES, t } from '../lib/i18n';
 import MicButton from './MicButton';
-import { describe, message } from './phrases';
+import { describe, message } from '../lib/phrases';
 import { Avatar, Empty, Icon, LanguageBar, money, useLanguage, when } from './ui';
 
 const WORKING = ['listening', 'understanding', 'confirmed'];

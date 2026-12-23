@@ -1,6 +1,8 @@
+'use client';
+
 import React, { useCallback, useEffect, useState } from 'react';
-import { api, connectSocket, logout } from './api';
-import { t } from './i18n';
+import { api, connectSocket, logout } from '../lib/api';
+import { t } from '../lib/i18n';
 import { Avatar, Empty, Icon, LanguageBar, money, useLanguage, when } from './ui';
 
 const KIND = { 'invoice.created': 'bills', 'payment.recorded': 'payment', 'reminder.sent': 'reminder', 'invoice.updated': 'updated' };
